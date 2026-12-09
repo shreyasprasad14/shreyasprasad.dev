@@ -1,4 +1,5 @@
-// Solfa Echo Live's API, mounted by the site's Worker at solfa-echo.shreyasprasad.dev/api/*:
+// Solfa Echo Live's API, mounted by the site's Worker at solfa-echo.shreyasprasad.dev/api/* and run
+// directly by the standalone Worker (../wrangler.jsonc):
 //   POST /api/rooms            → {code, hostKey}: makes a join code and a Room for it
 //   GET  /api/rooms/:code/ws   → the room's WebSocket, for the host and the players
 import {isCode, parseSettings} from "../src/shared/protocol";
@@ -45,3 +46,8 @@ export async function handleLive(request: Request, env: LiveEnv, path: string): 
 
   return json({error: "NOT_FOUND"}, 404);
 }
+
+// Entry point for the standalone Worker, which serves the app at its root; the site's Worker calls handleLive
+export default {
+  fetch: (request: Request, env: LiveEnv): Promise<Response> => handleLive(request, env, new URL(request.url).pathname),
+};

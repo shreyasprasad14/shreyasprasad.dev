@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Solfa Echo on its own Worker at solfegeecho.com. The site's Worker (../../wrangler.jsonc) also serves it
+  // at solfa-echo.shreyasprasad.dev; the two deploy separately and don't share Live rooms.
+  "name": "solfa-echo",
+  // solfegeecho.com is in a different Cloudflare account from shreyasprasad.dev
+  "account_id": "a34ab4ac8499d77be836ef6122dcc3ad",
+  "compatibility_date": "2026-10-23",
+  "routes": [{"pattern": "solfegeecho.com", "custom_domain": true}],
+  "main": "./worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    // Everything else is a static file, which doesn't count toward the Workers request quota
+    "run_worker_first": ["/api/*"]
+  },
+  // One Room per join code. The free plan only allows SQLite-backed classes.
+  "durable_objects": {
+    "bindings": [{"name": "ROOM", "class_name": "Room"}]
+  },
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Room"]}]
+}

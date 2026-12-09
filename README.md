@@ -91,6 +91,11 @@ branches get preview URLs. Build command `pnpm build`, deploy command `npx wrang
 from `.nvmrc` and pnpm from `packageManager` in `package.json`. The Worker name in `wrangler.jsonc`
 matches the one the custom domain is attached to.
 
+Solfa Echo also runs on its own Worker at `solfegeecho.com`, in a different Cloudflare account, configured by
+`apps/solfa-echo/wrangler.jsonc`. `.github/workflows/deploy-solfa-echo.yml` deploys it when a push to `main`
+touches the app, using the `CLOUDFLARE_API_TOKEN` repository secret. To deploy it by hand, run
+`pnpm --filter solfa-echo run deploy`. The two copies don't share Live rooms.
+
 App subdomains need two one-time settings in the Cloudflare dashboard, kept out of `wrangler.jsonc`
 because a route there makes `wrangler dev` rewrite every hostname to `shreyasprasad.dev`:
 
