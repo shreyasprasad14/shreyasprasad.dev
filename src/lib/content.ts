@@ -12,7 +12,8 @@ export async function getProjects(): Promise<CollectionEntry<"projects">[]> {
 
 export async function getNewest<C extends Dated>(collection: C, limit?: number): Promise<CollectionEntry<C>[]> {
   const entries = (await getCollection(collection, visible)) as CollectionEntry<C>[];
-  entries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  // Same-day entries tie on date; break the tie by id so their order is stable.
+  entries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
   return limit === undefined ? entries : entries.slice(0, limit);
 }
 
